@@ -1,0 +1,38 @@
+%YAML:1.0
+
+image_height: 540
+image_width: 720
+use_imu: 1 # CERBERUS uses IMU
+
+depth_lower_thr: 0.1
+depth_upper_thr: 2.0
+max_y_diff: 5
+
+# Calibration
+distortion_type: 2  # 0 for undistorted inputs, 1 for radial-tangential: [k1, k2, p1, p2, k3], 2 for equidistant/fisheye:  [k1, k2, k3, k4, 0].
+cam0:
+  intrinsics: [347.071, 347.207, 363.348, 272.474] # fx, fy, cx, cy
+  distortion_coeffs: [-0.04656, 0.01549, -0.01837, 0.00641, 0] # KB8 model: k1, k2, k3, k4, 0
+  T_type: 0           # 0 for Euroc format, the following T is Tbc. 1 for Kalibr format, the following T is Tcb
+  T: 
+  - [-0.999995, 0.001211, -0.002793, 0.04542757]
+  - [0.002789, -0.003533, -0.99999, 0.02423163]
+  - [-0.001221, -0.999993, 0.003529, -0.07273608]
+  - [0.0, 0.0, 0.0, 1.0]
+cam1:
+  intrinsics: [347.547, 347.997, 373.307, 282.566] 
+  distortion_coeffs: [-0.04455, 0.01537, -0.01913, 0.00678, 0] # KB8 model: k1, k2, k3, k4, 0
+  T_type: 0           
+  T: 
+  - [-0.999999, -0.000132, 0.001172, -0.05433554]
+  - [-0.001172, -0.001616, -0.999998, 0.02452029]
+  - [0.000134, -0.999999, 0.001616, -0.07306957]
+  - [0.0, 0.0, 0.0, 1.0]
+
+# IMU
+rate_hz: 200
+gyroscope_noise_density: 0.00017     # [ rad / s / sqrt(Hz) ]   ( gyro "white noise" )
+gyroscope_random_walk: 1.9393e-05       # [ rad / s^2 / sqrt(Hz) ] ( gyro bias diffusion )
+accelerometer_noise_density: 0.002  # [ m / s^2 / sqrt(Hz) ]   ( accel "white noise" )
+accelerometer_random_walk: 0.003    # [ m / s^3 / sqrt(Hz) ].  ( accel bias diffusion )
+g_value: 9.81
