@@ -1,0 +1,30 @@
+%YAML:1.0
+
+image_height: 540
+image_width: 720
+use_imu: 0 # There is some issues with the transform between IMU and camera of OIVIO, so it is better to use visual only.  
+
+depth_lower_thr: 0.1
+depth_upper_thr: 2.0
+max_y_diff: 5
+
+# Calibration
+distortion_type: 1  # 0 for undistorted inputs, 1 for radial-tangential: [k1, k2, p1, p2, k3], 2 for equidistant/fisheye:  [k1, k2, k3, k4, 0].
+cam0:
+  intrinsics: [587.9596879277736, 587.0836846193805, 390.9178684731927, 294.6819624030901] # fx, fy, cx, cy
+  distortion_coeffs: [-0.2358229429271819, 0.08575207123653589, -0.00029389399073709744, -0.00026529920264936927, 0]
+  T_type: 0            # 0 for Euroc format, the following T is Tbc. 1 for Kalibr format, the following T is Tcb
+  T: 
+  - [0.99955597, 0.02938668, -0.00492889, -0.07905565]
+  - [-0.02932814, 0.99950304, 0.01155561, 0.35840928]
+  - [0.00526602, -0.01140592, 0.99992108, 0.06510782]
+  - [0.0, 0.0, 0.0, 1.0]
+cam1:
+  intrinsics: [584.8412428366003, 583.8860273382069, 371.6843309101036, 289.5665085691346] 
+  distortion_coeffs: [-0.23395840664597825, 0.083368736190276, -4.668197303936818e-05, -0.0002329525115633991, 0]
+  T_type: 0          
+  T: 
+  - [0.99968185, 0.01867906, -0.01694989, 0.07134843]
+  - [-0.01848567, 0.99976304, 0.01149558, 0.35665508]
+  - [0.0171606 , -0.01117859, 0.99979025, 0.07440393]
+  - [0.0, 0.0, 0.0, 1.0]

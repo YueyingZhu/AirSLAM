@@ -20,6 +20,11 @@ OUTPUT_DIR = "/home/vv/catkin_ws/src/AirSLAM/output/intrinsic_sensitivity"
 LAUNCH_FILE = "vo_cerberus.launch"
 VO_CONFIG_PATH = "/home/vv/catkin_ws/src/AirSLAM/configs/visual_odometry/vo_cerberus.yaml"
 
+# ROS setup paths
+ROS_DISTRO = os.environ.get('ROS_DISTRO', 'noetic')  # Default to noetic
+ROS_SETUP = f"/opt/ros/{ROS_DISTRO}/setup.bash"
+CATKIN_SETUP = os.path.join(WORKSPACE, "devel", "setup.bash")
+
 def MakeDir(nd):
     """Create directory if it doesn't exist."""
     if not os.path.exists(nd):
@@ -59,24 +64,29 @@ def run_visual_odometry(dataroot, camera_config_path, output_trajectory_path):
     temp_saving_dir = os.path.join(OUTPUT_DIR, "temp_run")
     MakeDir(temp_saving_dir)
     
-    # Build roslaunch command
-    cmd = [
-        "roslaunch",
-        PACKAGE_NAME,
-        LAUNCH_FILE,
-        f"dataroot:={dataroot}",
-        f"camera_config_path:={camera_config_path}",
-        f"saving_dir:={temp_saving_dir}",
-        "visualization:=false"
-    ]
+    # Check if ROS setup files exist
+    if not os.path.exists(ROS_SETUP):
+        raise FileNotFoundError(f"ROS setup file not found: {ROS_SETUP}. Please check ROS installation.")
+    if not os.path.exists(CATKIN_SETUP):
+        raise FileNotFoundError(f"Catkin setup file not found: {CATKIN_SETUP}. Please run 'catkin_make' first.")
     
-    print(f"Running: {' '.join(cmd)}")
-    print(f"Camera config: {camera_config_path}")
+    # Construct bash command that sources ROS and catkin workspace, then runs roslaunch
+    roslaunch_cmd = (
+        f"source {ROS_SETUP} && "
+        f"source {CATKIN_SETUP} && "
+        f"roslaunch {PACKAGE_NAME} {LAUNCH_FILE} "
+        f"dataroot:={dataroot} "
+        f"camera_config_path:={camera_config_path} "
+        f"saving_dir:={temp_saving_dir} "
+        f"visualization:=false"
+    )
+    
+    print(f"Running roslaunch with camera config: {camera_config_path}")
     
     try:
         # Run roslaunch (this will block until completion)
         result = subprocess.run(
-            cmd,
+            ["bash", "-c", roslaunch_cmd],
             cwd=WORKSPACE,
             check=True,
             stdout=subprocess.PIPE,
@@ -120,9 +130,22 @@ def main():
     print("CERBERUS Intrinsic Sensitivity Batch Trajectory Generator")
     print("=" * 60)
     
+    # Check ROS environment
+    print(f"\nChecking ROS environment...")
+    print(f"ROS_DISTRO: {ROS_DISTRO}")
+    if not os.path.exists(ROS_SETUP):
+        print(f"Error: ROS setup file not found: {ROS_SETUP}")
+        print("Please install ROS or set ROS_DISTRO environment variable.")
+        sys.exit(1)
+    if not os.path.exists(CATKIN_SETUP):
+        print(f"Error: Catkin setup file not found: {CATKIN_SETUP}")
+        print("Please run 'cd {} && catkin_make' first.".format(WORKSPACE))
+        sys.exit(1)
+    print("✓ ROS environment OK")
+    
     # Check for dataroot argument
     if len(sys.argv) < 2:
-        print("Usage: python3 run_intrinsic_sensitivity_batch.py <dataroot>")
+        print("\nUsage: python3 run_intrinsic_sensitivity_batch.py <dataroot>")
         print("Example: python3 run_intrinsic_sensitivity_batch.py /media/vv/zyy/DARPA-CERBERUS/seq0")
         sys.exit(1)
     
@@ -131,7 +154,7 @@ def main():
         print(f"Error: Dataset directory not found: {dataroot}")
         sys.exit(1)
     
-    print(f"Dataset root: {dataroot}")
+    print(f"\nDataset root: {dataroot}")
     
     # Check config directory exists
     if not os.path.exists(CONFIG_DIR):

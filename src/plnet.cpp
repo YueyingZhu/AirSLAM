@@ -261,8 +261,15 @@ bool PLNet::process_image(const BufferManager &buffers, const cv::Mat &image) {
   cv::Mat resized_image;
   cv::resize(image, resized_image, cv::Size(resized_width, resized_height));
 
+  // Apply CLAHE for low-light enhancement
+  cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE();
+  clahe->setClipLimit(3.0);
+  clahe->setTilesGridSize(cv::Size(4, 4));
+  cv::Mat enhanced_image;
+  clahe->apply(resized_image, enhanced_image);
+
   for (int row = 0; row < resized_height; ++row) {
-    const uchar *ptr = resized_image.ptr(row);
+    const uchar *ptr = enhanced_image.ptr(row);
     int row_shift = row * resized_width;
     for (int col = 0; col < resized_width; ++col) {
       host_data_buffer[row_shift + col] = float(ptr[0]) / 255.0;

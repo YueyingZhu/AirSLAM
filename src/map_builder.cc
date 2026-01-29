@@ -108,7 +108,7 @@ void MapBuilder::ExtractFeatureThread(){
           good_stereo_point = frame->AddRightFeatures(right_features, right_lines, stereo_matches);
         }
 
-        if(good_stereo_point < 10){
+        if(good_stereo_point < _configs.keyframe_config.min_num_match){
           _insert_next_keyframe = true;
           frame_type = FrameType::NormalFrame;
         }else{
